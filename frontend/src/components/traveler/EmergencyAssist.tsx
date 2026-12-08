@@ -46,19 +46,19 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
 
   if (isSent) {
     return (
-      <div className="rounded-[1.5rem] border-2 border-emerald-400 bg-gradient-to-r from-emerald-50 to-teal-50 p-5 shadow-lg">
+      <div className="rounded-[1.5rem] border-2 border-sage-400 bg-gradient-to-r from-sage-50 to-teal-50 p-5 shadow-lg">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sage-600 text-white shadow-lg">
             <CheckCircle2 className="h-7 w-7" />
           </div>
           <div className="flex-1">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+            <p className="text-xs font-bold uppercase tracking-wider text-sage-600">
               Emergency Alert Sent
             </p>
-            <p className="mt-1 text-lg font-extrabold text-slate-950">
+            <p className="mt-1 text-lg font-extrabold text-ink">
               Help is on the way
             </p>
-            <p className="mt-1 text-sm font-semibold text-slate-700">
+            <p className="mt-1 text-sm font-semibold text-taupe">
               {emergencyContacts.length + (hotelName ? 1 : 0)} contacts notified with your location
             </p>
           </div>
@@ -81,7 +81,7 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
             <p className="text-xs font-bold uppercase tracking-wider text-red-600">
               Emergency Safety Net
             </p>
-            <p className="mt-1 text-sm font-extrabold text-slate-950">
+            <p className="mt-1 text-sm font-extrabold text-ink">
               Tap for Instant Help
             </p>
           </div>
@@ -104,7 +104,7 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
             <p className="text-xs font-bold uppercase tracking-wider text-red-600">
               Emergency SOS
             </p>
-            <p className="mt-1 text-lg font-extrabold text-slate-950">
+            <p className="mt-1 text-lg font-extrabold text-ink">
               Send Emergency Alert
             </p>
           </div>
@@ -113,7 +113,7 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
         {!isSending && (
           <button
             onClick={() => setIsExpanded(false)}
-            className="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+            className="rounded-lg px-3 py-1.5 text-xs font-bold text-taupe transition hover:bg-stone-100"
           >
             Cancel
           </button>
@@ -121,20 +121,20 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
       </div>
 
       {/* Alert Preview */}
-      <div className="mb-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+      <div className="mb-4 space-y-3 rounded-xl border border-stone-200 bg-stone-100 p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-taupe">
           This will send:
         </p>
 
         {/* Location */}
         {userLocation && (
           <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sage-100 text-sage-700">
               <MapPin className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-700">Live GPS Location</p>
-              <p className="mt-0.5 font-mono text-xs text-slate-600">
+              <p className="text-xs font-bold text-taupe">Live GPS Location</p>
+              <p className="mt-0.5 font-mono text-xs text-taupe">
                 {userLocation.lat.toFixed(6)}, {userLocation.lng.toFixed(6)}
               </p>
             </div>
@@ -147,8 +147,8 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
             <Battery className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-700">Battery Status</p>
-            <p className="mt-0.5 text-xs text-slate-600">{batteryLevel}% remaining</p>
+            <p className="text-xs font-bold text-taupe">Battery Status</p>
+            <p className="mt-0.5 text-xs text-taupe">{batteryLevel}% remaining</p>
           </div>
         </div>
 
@@ -159,23 +159,23 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
               <Phone className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-700">Live Audio Stream Access</p>
-              <p className="mt-0.5 text-xs text-slate-600">Real-time listening link</p>
+              <p className="text-xs font-bold text-taupe">Live Audio Stream Access</p>
+              <p className="mt-0.5 text-xs text-taupe">Real-time listening link</p>
             </div>
           </div>
         )}
       </div>
 
       {/* Recipients */}
-      <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+      <div className="mb-4 rounded-xl border border-stone-200 bg-stone-100 p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-taupe">
           Will be sent to:
         </p>
         <div className="mt-3 space-y-2">
           {emergencyContacts.map((contact, index) => (
             <div key={index} className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-emerald-600" />
-              <span className="text-sm font-semibold text-slate-700">
+              <div className="h-2 w-2 rounded-full bg-sage-600" />
+              <span className="text-sm font-semibold text-taupe">
                 {contact.name} ({contact.relationship})
               </span>
             </div>
@@ -183,7 +183,7 @@ export const EmergencyAssist: React.FC<EmergencyAssistProps> = ({
           {hotelName && (
             <div className="flex items-center gap-2">
               <div className="h-2 w-2 rounded-full bg-blue-600" />
-              <span className="text-sm font-semibold text-slate-700">
+              <span className="text-sm font-semibold text-taupe">
                 {hotelName} Front Desk
               </span>
             </div>

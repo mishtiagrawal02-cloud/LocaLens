@@ -17,8 +17,43 @@ export interface ActiveSessionPushedRoute {
 
 export interface ActiveSessionContextValue {
   pushedRoute: ActiveSessionPushedRoute | null;
+  activeTips: ActiveTip[];
+  isSessionActive: boolean;
+  isMuted: boolean;
+  stealthMode: boolean;
+  elapsedSeconds: number;
+  currentTime: number;
+  sessionPassQuotas: SessionPassQuotas;
+  activeTravelerName: string;
+  activeGuideName: string;
   onPushRoute: (route: PushedRoute | ActiveSessionPushedRoute) => void;
   onClearRoute: () => void;
+  onAddTip: (tip: string) => void;
+  onEndSession: () => void;
+  onStartSession: () => boolean;
+  onToggleMuted: () => void;
+  onToggleStealth: () => void;
+  onAddSessions: (count?: number) => void;
+  onUpgradeCallLimit: (minutes: 45 | 60) => void;
+  onUpgradeSnapshotLimit: (count: 12 | 20) => void;
+  onCaptureSnapshot: () => boolean;
+  onSetActiveTraveler: (name: string) => void;
+  onSetActiveGuideName: (name: string) => void;
+}
+
+export interface ActiveTip {
+  id: number;
+  message: string;
+  createdAt: number;
+}
+
+export interface SessionPassQuotas {
+  sessionsTotal: number;
+  sessionsUsed: number;
+  callLimitMinutes: 30 | 45 | 60;
+  snapshotsLimit: 5 | 12 | 20;
+  snapshotsUsed: number;
+  validUntil: number;
 }
 
 export const ActiveSessionContext = createContext<ActiveSessionContextValue | undefined>(undefined);

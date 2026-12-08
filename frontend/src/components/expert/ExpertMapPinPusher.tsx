@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { MapPin, Send, Search, Navigation, Loader2, CheckCircle2, Clock, TrendingUp, Plus } from 'lucide-react';
 import { GlassCard } from '../common/GlassCard';
 import { useGeocoding } from '../../hooks/useGeocoding';
+import { InteractiveMap } from '../traveler/InteractiveMap';
 import type { RouteDestination, TravelerLocation, PushedRoute } from '../../types';
 
 interface ExpertMapPinPusherProps {
@@ -101,6 +102,16 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
 
   const { geocodeLocation } = useGeocoding();
 
+  const handleMapPin = useCallback((lat: number, lng: number) => {
+    setSelectedDestination({
+      id: `pin-${Date.now()}`,
+      name: 'Dropped map pin',
+      lat,
+      lng,
+      category: 'custom',
+    });
+  }, []);
+
   // Filter destinations by search and category
   const filteredDestinations = popularDestinations.filter((dest) => {
     const matchesSearch = searchQuery
@@ -185,16 +196,16 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
   return (
     <GlassCard className="overflow-hidden">
       {/* Header */}
-      <div className="border-b border-slate-200/80 bg-gradient-to-r from-emerald-50 to-teal-50 px-5 py-4">
+      <div className="border-b border-stone-200/80 bg-gradient-to-r from-sage-50 to-teal-50 px-5 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/25">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-600 text-white shadow-lg shadow-sage-600/25">
             <MapPin className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-600">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-sage-600">
               Route Push Engine
             </p>
-            <h3 className="text-sm font-extrabold text-slate-950">
+            <h3 className="text-sm font-extrabold text-ink">
               Send Destination to {travelerName}
             </h3>
           </div>
@@ -205,17 +216,17 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
         {lastPushed ? (
           // Success State
           <div className="text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-              <CheckCircle2 className="h-8 w-8 text-emerald-600" />
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sage-100">
+              <CheckCircle2 className="h-8 w-8 text-sage-600" />
             </div>
-            <h3 className="mt-4 text-lg font-extrabold text-slate-950">
+            <h3 className="mt-4 text-lg font-extrabold text-ink">
               Route Pushed Successfully!
             </h3>
-            <p className="mt-2 text-sm font-semibold text-slate-600">
+            <p className="mt-2 text-sm font-semibold text-taupe">
               {travelerName} will see navigation to{' '}
               <strong>{lastPushed.destination.name}</strong>
             </p>
-            <div className="mt-4 flex items-center justify-center gap-3 text-xs font-bold text-slate-500">
+            <div className="mt-4 flex items-center justify-center gap-3 text-xs font-bold text-taupe">
               <span>{lastPushed.distance}m away</span>
               <span>•</span>
               <span>{lastPushed.duration} min walk</span>
@@ -223,9 +234,28 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
           </div>
         ) : (
           <>
+            <div className="mb-4">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-taupe">Tap map to drop a destination pin</p>
+              <InteractiveMap
+                center={[travelerLocation.lat, travelerLocation.lng]}
+                zoom={15}
+                pinnedLocation={{ lat: travelerLocation.lat, lng: travelerLocation.lng, name: travelerName }}
+                destinationMarker={selectedDestination ? {
+                  lat: selectedDestination.lat,
+                  lng: selectedDestination.lng,
+                  name: selectedDestination.name,
+                  distanceText: `${Math.round(calculateRoute(travelerLocation, selectedDestination).distance)}m`,
+                  durationText: `${calculateRoute(travelerLocation, selectedDestination).duration} min walk`,
+                  expertName,
+                } : null}
+                onLocationClick={handleMapPin}
+                className="h-[320px]"
+              />
+            </div>
+
             {/* Category Pills */}
             <div className="mb-4">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-taupe">
                 Quick Categories
               </p>
               <div className="flex flex-wrap gap-2">
@@ -233,8 +263,8 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
                   onClick={() => setSelectedCategory(null)}
                   className={`rounded-full border-2 px-3 py-1.5 text-xs font-bold transition ${
                     selectedCategory === null
-                      ? 'border-emerald-400 bg-emerald-100 text-emerald-700'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50'
+                      ? 'border-sage-400 bg-sage-100 text-sage-700'
+                      : 'border-stone-200 bg-white text-taupe hover:border-sage-200 hover:bg-sage-50'
                   }`}
                 >
                   All
@@ -245,8 +275,8 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`rounded-full border-2 px-3 py-1.5 text-xs font-bold transition ${
                       selectedCategory === cat.id
-                        ? 'border-emerald-400 bg-emerald-100 text-emerald-700'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50'
+                        ? 'border-sage-400 bg-sage-100 text-sage-700'
+                        : 'border-stone-200 bg-white text-taupe hover:border-sage-200 hover:bg-sage-50'
                     }`}
                   >
                     <span className="mr-1">{cat.icon}</span>
@@ -258,11 +288,11 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
 
             {/* Search Bar */}
             <div className="mb-4">
-              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-400">
+              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-taupe">
                 Search Destinations
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -273,14 +303,14 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
                     }
                   }}
                   placeholder="Search or enter any place name..."
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-white pl-10 pr-3 text-sm font-semibold text-ink outline-none transition placeholder:text-taupe focus:border-sage-400 focus:ring-4 focus:ring-sage-100"
                 />
               </div>
               {searchQuery.trim() && filteredDestinations.length === 0 && (
                 <button
                   onClick={handleSearchAsCustomDestination}
                   disabled={isGeocoding}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-sage-200 bg-sage-50 px-4 py-2.5 text-sm font-bold text-sage-700 transition hover:bg-sage-100 disabled:opacity-50"
                 >
                   {isGeocoding ? (
                     <>
@@ -310,19 +340,19 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
                       onClick={() => handleSelectDestination(destination)}
                       className={`w-full rounded-xl border-2 p-3 text-left transition ${
                         isSelected
-                          ? 'border-emerald-400 bg-emerald-50'
-                          : 'border-slate-200 bg-white hover:border-emerald-200 hover:bg-emerald-50'
+                          ? 'border-sage-400 bg-sage-50'
+                          : 'border-stone-200 bg-white hover:border-sage-200 hover:bg-sage-50'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-extrabold text-slate-950">{destination.name}</p>
+                          <p className="text-sm font-extrabold text-ink">{destination.name}</p>
                           {destination.note && (
-                            <p className="mt-1 text-xs font-semibold text-slate-600 line-clamp-1">
+                            <p className="mt-1 text-xs font-semibold text-taupe line-clamp-1">
                               {destination.note}
                             </p>
                           )}
-                          <div className="mt-2 flex items-center gap-2 text-xs font-bold text-slate-500">
+                          <div className="mt-2 flex items-center gap-2 text-xs font-bold text-taupe">
                             <Navigation className="h-3 w-3" />
                             <span>{Math.round(distance)}m</span>
                             <span>•</span>
@@ -331,7 +361,7 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
                           </div>
                         </div>
                         {isSelected && (
-                          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                          <CheckCircle2 className="h-5 w-5 shrink-0 text-sage-600" />
                         )}
                       </div>
                     </button>
@@ -343,7 +373,7 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
             {/* Custom Note */}
             {selectedDestination && (
               <div className="mb-4">
-                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-400">
+                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-taupe">
                   Add Personal Note (Optional)
                 </label>
                 <textarea
@@ -351,26 +381,26 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
                   onChange={(e) => setCustomNote(e.target.value)}
                   placeholder="Add tips or recommendations..."
                   rows={2}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+                  className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold text-ink outline-none transition placeholder:text-taupe focus:border-sage-400 focus:ring-4 focus:ring-sage-100"
                 />
               </div>
             )}
 
             {/* Route Preview */}
             {selectedDestination && (
-              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="mb-4 rounded-xl border border-sage-200 bg-sage-50 p-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sage-600 text-white">
                     <TrendingUp className="h-5 w-5" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+                    <p className="text-xs font-bold uppercase tracking-wider text-sage-600">
                       Route Preview
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-emerald-950">
+                    <p className="mt-1 text-sm font-extrabold text-sage-950">
                       {selectedDestination.name}
                     </p>
-                    <p className="mt-1 text-xs font-semibold text-emerald-800">
+                    <p className="mt-1 text-xs font-semibold text-sage-800">
                       {Math.round(calculateRoute(travelerLocation, selectedDestination).distance)}m
                       away • {calculateRoute(travelerLocation, selectedDestination).duration} minute
                       walk
@@ -384,7 +414,7 @@ export const ExpertMapPinPusher: React.FC<ExpertMapPinPusherProps> = ({
             <button
               onClick={handlePushRoute}
               disabled={!selectedDestination || isPushing}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sage-600 text-sm font-extrabold text-white transition hover:bg-sage-700 disabled:opacity-50"
             >
               {isPushing ? (
                 <>

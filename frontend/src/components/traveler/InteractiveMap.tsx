@@ -29,10 +29,10 @@ const createPinIcon = (isPrimary = true) =>
     html: `
       <div class="relative flex items-center justify-center">
         <div class="absolute h-14 w-14 rounded-full ${
-          isPrimary ? 'bg-emerald-400/30 animate-ping' : 'bg-blue-400/20'
+          isPrimary ? 'bg-sky-400/30 animate-ping' : 'bg-teal-400/25'
         }"></div>
         <div class="relative flex h-11 w-11 items-center justify-center rounded-full border-4 border-white shadow-xl ${
-          isPrimary ? 'bg-emerald-600' : 'bg-blue-600'
+          isPrimary ? 'bg-sage-600' : 'bg-teal-600'
         }">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
@@ -52,7 +52,7 @@ const createGuideIcon = (initials: string) =>
     className: 'custom-guide-icon',
     html: `
       <div class="relative flex items-center justify-center">
-        <div class="relative flex h-10 w-10 items-center justify-center rounded-full border-3 border-white shadow-lg bg-amber-500">
+        <div class="relative flex h-10 w-10 items-center justify-center rounded-full border-3 border-white shadow-lg bg-[#2563EB]">
           <span class="text-xs font-extrabold text-white">${initials}</span>
         </div>
         <div class="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500"></div>
@@ -70,7 +70,6 @@ export interface GuideMarker {
   lng: number;
   rating: number;
   reviewCount: number;
-  hourlyRate: number;
   languages: string[];
   specialty: string;
 }
@@ -90,7 +89,7 @@ interface InteractiveMapProps {
     expertName: string;
   } | null;
   onLocationClick?: (lat: number, lng: number) => void;
-  onGuideConnect?: (guideId: string, guideName: string, hourlyRate: number) => void;
+  onGuideConnect?: (guideId: string, guideName: string) => void;
   className?: string;
 }
 
@@ -154,11 +153,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
   const handleGuideConnect = (guide: GuideMarker) => {
     setActiveGuideId(guide.id);
-    onGuideConnect?.(guide.id, guide.name, guide.hourlyRate);
+    onGuideConnect?.(guide.id, guide.name);
   };
 
   return (
-    <div className={`relative overflow-hidden rounded-[1.5rem] border border-slate-200 ${className}`}>
+    <div className={`relative overflow-hidden rounded-[1.5rem] border border-stone-200 ${className}`}>
       <MapContainer
         center={center}
         zoom={zoom}
@@ -189,9 +188,9 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             center={[pinnedLocation.lat, pinnedLocation.lng]}
             radius={searchRadius}
             pathOptions={{
-              fillColor: '#10b981',
+              fillColor: '#0284c7',
               fillOpacity: 0.1,
-              color: '#10b981',
+              color: '#0284c7',
               weight: 2,
               opacity: 0.6,
               dashArray: '5, 10',
@@ -207,9 +206,9 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           >
             <Popup className="custom-popup">
               <div className="p-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Pinned Location</p>
-                <p className="mt-1 text-sm font-extrabold text-slate-950">{pinnedLocation.name}</p>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="text-xs font-bold uppercase tracking-wider text-taupe">Pinned Location</p>
+                <p className="mt-1 text-sm font-extrabold text-ink">{pinnedLocation.name}</p>
+                <p className="mt-1 text-xs text-taupe">
                   {pinnedLocation.lat.toFixed(6)}, {pinnedLocation.lng.toFixed(6)}
                 </p>
               </div>
@@ -225,11 +224,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           >
             <Popup className="custom-popup">
               <div className="p-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-blue-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
                   Pinned by {destinationMarker.expertName}
                 </p>
-                <p className="mt-1 text-sm font-extrabold text-slate-950">{destinationMarker.name}</p>
-                <p className="mt-1 text-xs font-bold text-slate-600">
+                <p className="mt-1 text-sm font-extrabold text-ink">{destinationMarker.name}</p>
+                <p className="mt-1 text-xs font-bold text-taupe">
                   {destinationMarker.distanceText} away • {destinationMarker.durationText}
                 </p>
               </div>
@@ -253,12 +252,12 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               <Popup className="custom-popup" minWidth={280}>
                 <div className="p-3">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-sm font-extrabold text-emerald-800">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sage-100 text-sm font-extrabold text-sage-800">
                       {initials}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-extrabold text-slate-950">{guide.name}</p>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-600 line-clamp-2">{guide.specialty}</p>
+                      <p className="text-sm font-extrabold text-ink">{guide.name}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-taupe line-clamp-2">{guide.specialty}</p>
                     </div>
                   </div>
 
@@ -267,8 +266,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       {guide.rating.toFixed(2)} ({guide.reviewCount})
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                      ${guide.hourlyRate}/hr
+                    <span className="rounded-full bg-sage-100 px-2 py-0.5 text-xs font-bold text-sage-800">
+                      Included in ₹150 Pass · 30m
                     </span>
                   </div>
 
@@ -276,7 +275,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                     {guide.languages.map((language) => (
                       <span
                         key={language}
-                        className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-600"
+                        className="rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-[11px] font-bold text-taupe"
                       >
                         {language}
                       </span>
@@ -288,8 +287,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                     disabled={activeGuideId === guide.id}
                     className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
                       activeGuideId === guide.id
-                        ? 'bg-slate-950 text-white cursor-not-allowed'
-                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        ? 'bg-sage-800 text-white cursor-not-allowed'
+                        : 'bg-sage-600 text-white hover:bg-sage-700'
                     }`}
                   >
                     <UserCheck className="h-4 w-4" />
@@ -303,26 +302,26 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       </MapContainer>
 
       {/* Map Legend */}
-      <div className="absolute bottom-4 right-4 z-[1000] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Legend</p>
+      <div className="absolute bottom-4 right-4 z-[1000] rounded-xl border border-stone-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+        <p className="text-xs font-bold uppercase tracking-wider text-taupe mb-2">Legend</p>
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-full bg-emerald-600 border-2 border-white shadow"></div>
-            <span className="text-xs font-semibold text-slate-700">Traveler GPS</span>
+            <div className="h-3 w-3 rounded-full bg-sage-600 border-2 border-white shadow"></div>
+            <span className="text-xs font-semibold text-taupe">Traveler GPS</span>
           </div>
           {destinationMarker && (
             <div className="flex items-center gap-2">
-              <div className="h-3 w-3 rounded-full bg-blue-600 border-2 border-white shadow"></div>
-              <span className="text-xs font-semibold text-slate-700">Expert Pin</span>
+              <div className="h-3 w-3 rounded-full bg-teal-500 border-2 border-white shadow"></div>
+              <span className="text-xs font-semibold text-taupe">Expert Pin</span>
             </div>
           )}
           <div className="flex items-center gap-2">
             <div className="h-3 w-3 rounded-full bg-amber-500 border-2 border-white shadow"></div>
-            <span className="text-xs font-semibold text-slate-700">Available Guide</span>
+            <span className="text-xs font-semibold text-taupe">Available Guide</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-full border-2 border-emerald-500 bg-emerald-100"></div>
-            <span className="text-xs font-semibold text-slate-700">Search Radius</span>
+            <div className="h-3 w-3 rounded-full border-2 border-sage-500 bg-sage-100"></div>
+            <span className="text-xs font-semibold text-taupe">Search Radius</span>
           </div>
         </div>
       </div>

@@ -1,251 +1,103 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { BatteryCharging, CheckCircle2, Eye, EyeOff, Mic, MicOff, PhoneOff, Gift } from 'lucide-react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { CheckCircle2, Eye, EyeOff, Mic, MicOff, PhoneOff, Wifi } from 'lucide-react';
 import { AudioWaveform } from '../components/traveler/AudioWaveform';
 import { GuideDiscoveryOverlay } from '../components/traveler/GuideDiscoveryOverlay';
 import { MicroActions } from '../components/traveler/MicroActions';
-import { MapOverlay } from '../components/traveler/MapOverlay';
 import { TranslationModal } from '../components/common/TranslationModal';
-import { HotelPassModal } from '../components/common/HotelPassModal';
-import { AccessibilityFilter } from '../components/common/AccessibilityFilter';
 import { PostSessionModal } from '../components/common/PostSessionModal';
 import { TravelerRouteCard } from '../components/traveler/TravelerRouteCard';
+import { SessionPassAndAddOns } from '../components/traveler/SessionPassAndAddOns';
 import { useSessionState } from '../context/useSessionState';
-import type { HotelPass, AccessibilityFilter as AccessibilityFilterType, SessionReview } from '../types';
+import type { SessionReview } from '../types';
 
-const formatElapsed = (totalSeconds: number) => {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
-  return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
-};
+const formatElapsed = (totalSeconds: number) => `${String(Math.floor(totalSeconds / 60)).padStart(2, '0')}:${String(totalSeconds % 60).padStart(2, '0')}`;
 
 export const TravelerHUD: React.FC = () => {
-  const { pushedRoute, onClearRoute } = useSessionState();
-  const [isMuted, setIsMuted] = useState(false);
-  const [isSessionActive, setIsSessionActive] = useState(true);
+  const {
+    pushedRoute, onClearRoute, isMuted, isSessionActive, stealthMode, activeGuideName, onSetActiveGuideName,
+    elapsedSeconds, sessionPassQuotas, onToggleMuted, onEndSession, onToggleStealth, onStartSession, activeTips,
+  } = useSessionState();
   const [isTranslationOpen, setIsTranslationOpen] = useState(false);
-  const [isHotelPassOpen, setIsHotelPassOpen] = useState(false);
   const [isPostSessionOpen, setIsPostSessionOpen] = useState(false);
-  const [lowPowerMode, setLowPowerMode] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(872);
   const [spotStatus, setSpotStatus] = useState<'idle' | 'requested' | 'verified'>('idle');
-  const [activeGuideName, setActiveGuideName] = useState('Marco');
-  const [activeGuideRate] = useState(0.25); // $0.25 per minute
   const [toast, setToast] = useState<string | null>(null);
-  const [complimentaryMinutes, setComplimentaryMinutes] = useState(0);
-
   const elapsedText = useMemo(() => formatElapsed(elapsedSeconds), [elapsedSeconds]);
-  const recentTip = '"Take the narrow alley on your left after the bakery; it opens into a quiet courtyard."';
-  const totalSessionCost = useMemo(() => {
-    const minutes = elapsedSeconds / 60;
-    const effectiveMinutes = Math.max(0, minutes - complimentaryMinutes);
-    return effectiveMinutes * activeGuideRate;
-  }, [elapsedSeconds, activeGuideRate, complimentaryMinutes]);
+  const remainingSeconds = Math.max(0, sessionPassQuotas.callLimitMinutes * 60 - elapsedSeconds);
+  const remainingText = formatElapsed(remainingSeconds);
+  const latestTip = activeTips[0]?.message ?? 'Take the quieter path ahead; it opens into a calm courtyard.';
 
-  useEffect(() => {
-    if (!isSessionActive) return;
-
-    const timer = window.setInterval(() => {
-      setElapsedSeconds((seconds) => seconds + 1);
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [isSessionActive]);
-
-  const notify = (message: string) => {
+  const notify = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(null), 2600);
-  };
+  }, []);
 
-  const handleSpotCheck = () => {
-    setSpotStatus('requested');
-    notify('Spot verification sent to Marco');
-    window.setTimeout(() => setSpotStatus('verified'), 1200);
-  };
-
-  const toggleSession = () => {
+  const handleSessionToggle = useCallback(() => {
     if (isSessionActive) {
-      // Ending session - show review modal
-      setIsSessionActive(false);
+      onEndSession();
       setIsPostSessionOpen(true);
-    } else {
-      setIsSessionActive(true);
-      notify(`Session restarted with ${activeGuideName}.`);
+    } else if (!onStartSession()) {
+      notify('No sessions remain on this pass. Add a session to continue.');
     }
-  };
+  }, [isSessionActive, notify, onEndSession, onStartSession]);
 
-  const startGuideCall = (guideName: string, hourlyRate: number) => {
-    setActiveGuideName(guideName);
-    setIsSessionActive(true);
-    setIsMuted(false);
-    notify(`Initializing WebRTC session with ${guideName} at $${hourlyRate}/hr`);
-  };
-
-  const handleHotelPassRedeem = (hotelPass: HotelPass) => {
-    setComplimentaryMinutes(hotelPass.minutesGranted);
-    notify(`✨ ${hotelPass.minutesGranted} complimentary minutes added from ${hotelPass.hotelName}!`);
-    setIsHotelPassOpen(false);
-  };
-
-  const handleAccessibilityFilterChange = (filters: AccessibilityFilterType) => {
-    const activeCount = Object.values(filters).filter(Boolean).length;
-    if (activeCount > 0) {
-      notify(`${activeCount} accessibility filter${activeCount > 1 ? 's' : ''} applied`);
+  const handleGuideCall = useCallback((guideName: string) => {
+    if (!isSessionActive && !onStartSession()) {
+      notify('No sessions remain on this pass. Add a session to continue.');
+      return;
     }
-  };
+    onSetActiveGuideName(guideName);
+    if (isMuted) onToggleMuted();
+    notify(`Connected with ${guideName}`);
+  }, [isMuted, isSessionActive, notify, onSetActiveGuideName, onStartSession, onToggleMuted]);
 
-  const handlePostSessionSubmit = (review: SessionReview) => {
+  const handleSpotCheck = useCallback(() => {
+    setSpotStatus('requested');
+    notify('Spot verification sent to your guide');
+    window.setTimeout(() => setSpotStatus('verified'), 1200);
+  }, [notify]);
+
+  const handlePostSessionSubmit = useCallback((review: SessionReview) => {
     notify(`Thank you for your ${review.rating}-star review!`);
     setIsPostSessionOpen(false);
-    setElapsedSeconds(0); // Reset for demo
-  };
-
-  const handlePlayAudio = (text: string) => {
-    notify(`🔊 Playing: "${text.substring(0, 50)}..."`);
-    // In production, this would use Web Speech API or audio streaming
-  };
+  }, [notify]);
 
   return (
-    <div className="relative">
-      {toast && (
-        <div className="fixed right-4 top-24 z-40 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-white/95 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xl shadow-emerald-950/10 backdrop-blur-md">
-          <CheckCircle2 className="h-4 w-4" /> {toast}
-        </div>
-      )}
+    <div className="relative" data-stealth={stealthMode}>
+      {toast && <div role="status" className="fixed right-4 top-[72px] z-40 flex items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-3 text-xs font-bold text-sky-900 shadow-lg"><CheckCircle2 className="h-4 w-4" />{toast}</div>}
 
-      {lowPowerMode && (
-        <div className="pointer-events-none fixed inset-0 z-30 bg-slate-950/15 backdrop-grayscale" />
-      )}
+      <div className={`grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-5 ${stealthMode ? 'rounded-2xl bg-slate-200/55 p-2 contrast-95' : ''}`}>
+        <section className="relative flex min-w-0 flex-col gap-3 lg:col-span-8">
+          {pushedRoute && <div className="pointer-events-none absolute inset-x-3 top-20 z-[600] animate-routeBannerIn sm:inset-x-5"><div className="pointer-events-auto"><TravelerRouteCard route={pushedRoute} onDismiss={onClearRoute} onPlayAudio={(text) => {
+            if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            notify('Playing voice directions');
+          }} /></div></div>}
+          <GuideDiscoveryOverlay onStartCall={handleGuideCall} />
+        </section>
 
-      <div className={`space-y-5 transition-all duration-300 ${lowPowerMode ? 'brightness-75 grayscale' : ''}`}>
-        {pushedRoute && (
-          <TravelerRouteCard
-            key={pushedRoute.timestamp}
-            route={pushedRoute}
-            onDismiss={onClearRoute}
-            onPlayAudio={handlePlayAudio}
-          />
-        )}
-
-      <section className="flex flex-col justify-between gap-5 rounded-[2rem] bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-500 p-5 text-white shadow-2xl shadow-emerald-700/15 sm:p-6 lg:flex-row lg:items-center">
-        <div>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white backdrop-blur-md">
-              {isSessionActive ? 'Active Session' : 'Session Paused'}
-            </span>
-            <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-50">
-              <BatteryCharging className="h-3.5 w-3.5" /> Earpiece Connected
-            </span>
-            <span className="rounded-full bg-slate-950/20 px-3 py-1 font-mono text-xs font-bold text-white">
-              {elapsedText}
-            </span>
-            {complimentaryMinutes > 0 && (
-              <span className="flex items-center gap-1 rounded-full bg-amber-500/90 px-3 py-1 text-xs font-bold text-white">
-                <Gift className="h-3 w-3" /> Hotel Pass Active
-              </span>
-            )}
-          </div>
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Connected to {activeGuideName}
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm font-medium text-emerald-50">
-            Navigating Old Town Quarter • High-fidelity audio stream
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setIsHotelPassOpen(true)}
-            className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs font-bold transition hover:bg-white/20"
-            title="Redeem hotel pass voucher"
-          >
-            <Gift className="h-4 w-4" />
-            <span>Hotel Pass</span>
-          </button>
-
-          <button
-            onClick={() => setLowPowerMode(!lowPowerMode)}
-            className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs font-bold transition hover:bg-white/20"
-            title="Dim the screen and simplify visuals while walking"
-            aria-pressed={lowPowerMode}
-          >
-            {lowPowerMode ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-            <span>{lowPowerMode ? 'Normal View' : 'Stealth HUD'}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setIsMuted(!isMuted);
-              notify(isMuted ? 'Microphone unmuted' : 'Microphone muted');
-            }}
-            className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold transition hover:bg-white/20"
-            aria-pressed={isMuted}
-          >
-            {isMuted ? <MicOff className="h-4 w-4 text-red-100" /> : <Mic className="h-4 w-4" />}
-            <span>{isMuted ? 'Unmute' : 'Mute'}</span>
-          </button>
-
-          <button
-            onClick={toggleSession}
-            className="flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-extrabold text-emerald-800 shadow-sm transition hover:bg-emerald-50"
-          >
-            <PhoneOff className="h-4 w-4" />
-            {isSessionActive ? 'End Session' : 'Start Session'}
-          </button>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex flex-col gap-5 lg:col-span-5 xl:col-span-4">
-          <AudioWaveform
-            durationText={elapsedText}
-            guideMessage={recentTip}
-            isMuted={isMuted}
-            isActive={isSessionActive}
-          />
-          
-          <MicroActions
-            onTranslationClick={() => setIsTranslationOpen(true)}
-            onSpotCheckClick={handleSpotCheck}
-            spotStatus={spotStatus}
-          />
-        </div>
-        <div className="lg:col-span-7 xl:col-span-8">
-          <MapOverlay lowPowerMode={lowPowerMode} pushedRoute={pushedRoute} />
-        </div>
+        <aside className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+          <section className="rounded-2xl border border-stone-200 bg-white/95 p-4 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-taupe">Live earpiece</p>
+                <p className="mt-1 flex items-center gap-2 text-sm font-extrabold text-ink"><span className={`h-2.5 w-2.5 rounded-full ${isSessionActive ? 'bg-teal-500' : 'bg-slate-300'}`} />{isSessionActive ? `Connected · ${activeGuideName}` : 'Session paused'}</p>
+              </div>
+              <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-900">{elapsedText} / {sessionPassQuotas.callLimitMinutes}m</span>
+            </div>
+            <div className="mb-3 flex items-center justify-between text-[11px] font-semibold text-taupe"><span className="flex items-center gap-1.5"><Wifi className="h-3.5 w-3.5 text-teal-600" />Connected · 42ms</span><span>{remainingText} remaining</span></div>
+            <AudioWaveform durationText={elapsedText} guideMessage={latestTip} isMuted={isMuted} isActive={isSessionActive} />
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <button onClick={onToggleMuted} aria-pressed={isMuted} className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2 py-2.5 text-[11px] font-bold text-ink hover:bg-slate-50">{isMuted ? <MicOff className="h-3.5 w-3.5 text-sky-700" /> : <Mic className="h-3.5 w-3.5 text-teal-600" />}{isMuted ? 'Unmute' : 'Mute'}</button>
+              <button onClick={onToggleStealth} aria-pressed={stealthMode} className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2 py-2.5 text-[11px] font-bold text-ink hover:bg-slate-50">{stealthMode ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}{stealthMode ? 'Dimmed' : 'Stealth'}</button>
+              <button onClick={handleSessionToggle} className="flex items-center justify-center gap-1.5 rounded-xl bg-sage-600 px-2 py-2.5 text-[11px] font-extrabold text-white hover:bg-sage-700"><PhoneOff className="h-3.5 w-3.5" />{isSessionActive ? 'End' : 'Resume'}</button>
+            </div>
+          </section>
+          <SessionPassAndAddOns />
+          <MicroActions onTranslationClick={() => setIsTranslationOpen(true)} onSpotCheckClick={handleSpotCheck} spotStatus={spotStatus} />
+        </aside>
       </div>
 
-      {/* Accessibility Filter */}
-      <AccessibilityFilter
-        onFilterChange={handleAccessibilityFilterChange}
-        matchingGuidesCount={12}
-      />
-
-      <GuideDiscoveryOverlay onStartCall={startGuideCall} />
-      </div>
-
-      {/* Modals */}
-      <TranslationModal
-        isOpen={isTranslationOpen}
-        onClose={() => setIsTranslationOpen(false)}
-        onPlay={() => notify('Italian phrase played to earpiece')}
-      />
-
-      <HotelPassModal
-        isOpen={isHotelPassOpen}
-        onClose={() => setIsHotelPassOpen(false)}
-        onRedeem={handleHotelPassRedeem}
-      />
-
-      <PostSessionModal
-        isOpen={isPostSessionOpen}
-        onClose={() => setIsPostSessionOpen(false)}
-        onSubmit={handlePostSessionSubmit}
-        guideName={activeGuideName}
-        sessionDuration={elapsedText}
-        totalCost={totalSessionCost}
-      />
+      <TranslationModal isOpen={isTranslationOpen} onClose={() => setIsTranslationOpen(false)} onPlay={() => notify('Translated phrase played to earpiece')} />
+      <PostSessionModal isOpen={isPostSessionOpen} onClose={() => setIsPostSessionOpen(false)} onSubmit={handlePostSessionSubmit} guideName={activeGuideName} sessionDuration={elapsedText} totalCost={150} />
     </div>
   );
 };

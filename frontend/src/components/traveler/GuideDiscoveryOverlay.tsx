@@ -5,7 +5,7 @@ import { InteractiveMap, type GuideMarker } from './InteractiveMap';
 import { useGeocoding } from '../../hooks/useGeocoding';
 
 interface GuideDiscoveryOverlayProps {
-  onStartCall?: (guideName: string, hourlyRate: number) => void;
+  onStartCall?: (guideName: string) => void;
 }
 
 interface LocationOption {
@@ -28,7 +28,6 @@ interface AvailableGuide {
   rating: number;
   reviewCount: number;
   languages: string[];
-  hourlyRate: number;
   coverageZones: string[];
 }
 
@@ -68,7 +67,6 @@ const guides: AvailableGuide[] = [
     rating: 4.98,
     reviewCount: 214,
     languages: ['English', 'Italian'],
-    hourlyRate: 15,
     coverageZones: ['historic-center', 'ancient-rome'],
   },
   {
@@ -80,7 +78,6 @@ const guides: AvailableGuide[] = [
     rating: 4.94,
     reviewCount: 179,
     languages: ['English', 'Italian', 'Spanish'],
-    hourlyRate: 18,
     coverageZones: ['historic-center', 'trastevere'],
   },
   {
@@ -92,7 +89,6 @@ const guides: AvailableGuide[] = [
     rating: 4.91,
     reviewCount: 151,
     languages: ['English', 'Italian', 'French'],
-    hourlyRate: 20,
     coverageZones: ['ancient-rome'],
   },
   {
@@ -104,7 +100,6 @@ const guides: AvailableGuide[] = [
     rating: 4.96,
     reviewCount: 188,
     languages: ['English', 'Italian'],
-    hourlyRate: 16,
     coverageZones: ['trastevere'],
   },
 ];
@@ -218,13 +213,13 @@ export const GuideDiscoveryOverlay: React.FC<GuideDiscoveryOverlayProps> = ({ on
     updatePinnedLocationByCoords(lat, lng);
   };
 
-  const handleGuideConnect = (guideId: string, guideName: string, hourlyRate: number) => {
+  const handleGuideConnect = (guideId: string, guideName: string) => {
     setActiveCallGuideId(guideId);
-    onStartCall?.(guideName.split(' ')[0], hourlyRate);
+    onStartCall?.(guideName);
   };
 
   const handleCall = (guide: AvailableGuide & { distanceKm: number }) => {
-    handleGuideConnect(guide.id, guide.name, guide.hourlyRate);
+    handleGuideConnect(guide.id, guide.name);
   };
 
   // Convert guides to map markers
@@ -235,36 +230,28 @@ export const GuideDiscoveryOverlay: React.FC<GuideDiscoveryOverlayProps> = ({ on
     lng: guide.lng,
     rating: guide.rating,
     reviewCount: guide.reviewCount,
-    hourlyRate: guide.hourlyRate,
     languages: guide.languages,
     specialty: guide.specialty,
   }));
 
   return (
-    <GlassCard className="overflow-hidden p-5 sm:p-6">
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Guide Discovery</p>
-          <h3 className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-            Search a zone or click map to drop a pin
-          </h3>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex w-full gap-2 lg:max-w-md">
+    <GlassCard className="overflow-hidden p-0">
+      <div className="relative">
+        <form onSubmit={handleSubmit} className="absolute left-3 right-3 top-3 z-[500] flex gap-2 rounded-2xl border border-white/80 bg-white/95 p-2 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.16)] backdrop-blur-md sm:left-4 sm:right-auto sm:w-[min(540px,calc(100%-2rem))]">
           <label className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
             <input
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Piazza Navona, Trastevere, Colosseum"
+              placeholder="Search landmarks, museums, or streets..."
               disabled={isLoading}
-              className="h-11 w-full rounded-2xl border border-slate-200 bg-white/90 pl-10 pr-3 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 disabled:opacity-50"
+              className="h-11 w-full rounded-2xl border border-stone-200 bg-white/90 pl-10 pr-3 text-sm font-semibold text-ink outline-none transition placeholder:text-taupe focus:border-sage-400 focus:ring-4 focus:ring-sage-100 disabled:opacity-50"
             />
           </label>
           <button
             type="submit"
             disabled={isLoading}
-            className="flex h-11 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 text-xs font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="flex h-11 items-center justify-center gap-2 rounded-2xl bg-sage-600 px-4 text-xs font-extrabold text-white transition hover:bg-sage-700 disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -276,52 +263,48 @@ export const GuideDiscoveryOverlay: React.FC<GuideDiscoveryOverlayProps> = ({ on
             )}
           </button>
         </form>
+        <InteractiveMap
+          center={mapCenter}
+          zoom={15}
+          searchRadius={searchRadius}
+          guides={guideMarkers}
+          pinnedLocation={pinnedLocation}
+          onLocationClick={handleMapClick}
+          onGuideConnect={handleGuideConnect}
+          className="h-[440px] sm:h-[470px]"
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className="xl:col-span-5">
-          <InteractiveMap
-            center={mapCenter}
-            zoom={15}
-            searchRadius={searchRadius}
-            guides={guideMarkers}
-            pinnedLocation={pinnedLocation}
-            onLocationClick={handleMapClick}
-            onGuideConnect={handleGuideConnect}
-            className="h-[400px] lg:h-[500px]"
-          />
-        </div>
-
-        <div className="xl:col-span-7">
+      <div className="border-t border-stone-200 bg-white/95 p-3 sm:p-4">
           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-800">
+            <div className="flex items-center gap-2 rounded-full border border-sage-200 bg-sage-50 px-3 py-1.5 text-xs font-extrabold text-sage-800">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sage-600" />
               </span>
               <span className="truncate max-w-[200px]">{pinnedLocation.name}</span>
             </div>
-            <span className="w-fit rounded-full bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-600">
+            <span className="w-fit rounded-full bg-stone-100 px-3 py-1.5 text-xs font-extrabold text-taupe">
               {filteredGuides.length} Guides Nearby
             </span>
           </div>
 
           {filteredGuides.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-              <MapPin className="mx-auto h-12 w-12 text-slate-300" />
-              <p className="mt-3 text-sm font-bold text-slate-600">No guides available in this area</p>
-              <p className="mt-1 text-xs text-slate-500">Try searching for a different location or expanding your search radius</p>
+            <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center">
+              <MapPin className="mx-auto h-12 w-12 text-stone-300" />
+              <p className="mt-3 text-sm font-bold text-taupe">No guides available in this area</p>
+              <p className="mt-1 text-xs text-taupe">Try searching for a different location or expanding your search radius</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3">
+            <div className="flex snap-x gap-3 overflow-x-auto pb-1">
               {filteredGuides.map((guide) => (
                 <div
                   key={guide.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300 hover:shadow-sm"
+                  className="min-w-[270px] max-w-[340px] snap-start rounded-2xl border border-stone-200 bg-white p-3 transition hover:border-sage-300 hover:shadow-sm"
                 >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex h-full flex-col justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-sm font-extrabold text-emerald-800">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sage-100 text-sm font-extrabold text-sage-800">
                         {guide.name
                           .split(' ')
                           .map((part) => part[0])
@@ -329,12 +312,13 @@ export const GuideDiscoveryOverlay: React.FC<GuideDiscoveryOverlayProps> = ({ on
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-extrabold text-slate-950">{guide.name}</p>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                          <p className="text-sm font-extrabold text-ink">{guide.name}</p>
+                          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-bold text-taupe">
                             {guide.distanceKm.toFixed(1)} km away
                           </span>
                         </div>
-                        <p className="mt-1 text-xs font-bold text-slate-500">{guide.specialty}</p>
+                        <p className="mt-1 line-clamp-1 text-xs font-bold text-taupe">{guide.specialty}</p>
+                        <p className="mt-1 text-xs font-extrabold text-sage-700">Included in ₹150 Pass (30m session)</p>
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           <span className="flex items-center gap-1 text-xs font-extrabold text-amber-600">
                             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
@@ -343,7 +327,7 @@ export const GuideDiscoveryOverlay: React.FC<GuideDiscoveryOverlayProps> = ({ on
                           {guide.languages.map((language) => (
                             <span
                               key={language}
-                              className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-600"
+                              className="rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-[11px] font-bold text-taupe"
                             >
                               {language}
                             </span>
@@ -354,14 +338,14 @@ export const GuideDiscoveryOverlay: React.FC<GuideDiscoveryOverlayProps> = ({ on
 
                     <button
                       onClick={() => handleCall(guide)}
-                      className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:w-auto ${
+                      className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
                         activeCallGuideId === guide.id
-                          ? 'bg-slate-950 text-white'
-                          : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                          ? 'bg-sage-800 text-white'
+                          : 'bg-sage-600 text-white hover:bg-sage-700'
                       }`}
                     >
                       <UserCheck className="h-4 w-4" />
-                      {activeCallGuideId === guide.id ? 'Session Starting' : `Call ($${guide.hourlyRate}/hr)`}
+                      {activeCallGuideId === guide.id ? 'Session Starting' : 'Start Session'}
                     </button>
                   </div>
                 </div>
@@ -369,7 +353,6 @@ export const GuideDiscoveryOverlay: React.FC<GuideDiscoveryOverlayProps> = ({ on
             </div>
           )}
         </div>
-      </div>
     </GlassCard>
   );
 };

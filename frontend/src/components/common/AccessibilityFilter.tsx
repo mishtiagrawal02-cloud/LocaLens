@@ -50,35 +50,35 @@ const filterOptions: FilterOption[] = [
 const getColorClasses = (color: string, isActive: boolean) => {
   const colors = {
     emerald: {
-      bg: isActive ? 'bg-emerald-100' : 'bg-white',
-      border: isActive ? 'border-emerald-400' : 'border-slate-200',
-      text: isActive ? 'text-emerald-700' : 'text-slate-700',
-      icon: isActive ? 'bg-emerald-600' : 'bg-slate-100',
-      iconText: isActive ? 'text-white' : 'text-slate-600',
-      hover: 'hover:border-emerald-300 hover:bg-emerald-50',
+      bg: isActive ? 'bg-sage-100' : 'bg-white',
+      border: isActive ? 'border-sage-400' : 'border-stone-200',
+      text: isActive ? 'text-sage-700' : 'text-taupe',
+      icon: isActive ? 'bg-sage-600' : 'bg-stone-100',
+      iconText: isActive ? 'text-white' : 'text-taupe',
+      hover: 'hover:border-sage-300 hover:bg-sage-50',
     },
     blue: {
       bg: isActive ? 'bg-blue-100' : 'bg-white',
-      border: isActive ? 'border-blue-400' : 'border-slate-200',
-      text: isActive ? 'text-blue-700' : 'text-slate-700',
-      icon: isActive ? 'bg-blue-600' : 'bg-slate-100',
-      iconText: isActive ? 'text-white' : 'text-slate-600',
+      border: isActive ? 'border-blue-400' : 'border-stone-200',
+      text: isActive ? 'text-blue-700' : 'text-taupe',
+      icon: isActive ? 'bg-blue-600' : 'bg-stone-100',
+      iconText: isActive ? 'text-white' : 'text-taupe',
       hover: 'hover:border-blue-300 hover:bg-blue-50',
     },
     purple: {
       bg: isActive ? 'bg-purple-100' : 'bg-white',
-      border: isActive ? 'border-purple-400' : 'border-slate-200',
-      text: isActive ? 'text-purple-700' : 'text-slate-700',
-      icon: isActive ? 'bg-purple-600' : 'bg-slate-100',
-      iconText: isActive ? 'text-white' : 'text-slate-600',
+      border: isActive ? 'border-purple-400' : 'border-stone-200',
+      text: isActive ? 'text-purple-700' : 'text-taupe',
+      icon: isActive ? 'bg-purple-600' : 'bg-stone-100',
+      iconText: isActive ? 'text-white' : 'text-taupe',
       hover: 'hover:border-purple-300 hover:bg-purple-50',
     },
     amber: {
       bg: isActive ? 'bg-amber-100' : 'bg-white',
-      border: isActive ? 'border-amber-400' : 'border-slate-200',
-      text: isActive ? 'text-amber-700' : 'text-slate-700',
-      icon: isActive ? 'bg-amber-600' : 'bg-slate-100',
-      iconText: isActive ? 'text-white' : 'text-slate-600',
+      border: isActive ? 'border-amber-400' : 'border-stone-200',
+      text: isActive ? 'text-amber-700' : 'text-taupe',
+      icon: isActive ? 'bg-amber-600' : 'bg-stone-100',
+      iconText: isActive ? 'text-white' : 'text-taupe',
       hover: 'hover:border-amber-300 hover:bg-amber-50',
     },
   };
@@ -130,17 +130,17 @@ export const AccessibilityFilter: React.FC<AccessibilityFilterProps> = ({
 
   return (
     <GlassCard className="overflow-hidden">
-      <div className="border-b border-slate-200/80 px-5 py-4">
+      <div className="border-b border-stone-200/80 px-5 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-100 text-sage-700">
               <Accessibility className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-600">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-sage-600">
                 Mobility & Accessibility
               </p>
-              <h3 className="text-sm font-extrabold text-slate-950">
+              <h3 className="text-sm font-extrabold text-ink">
                 Filter by Expertise
               </h3>
             </div>
@@ -149,7 +149,7 @@ export const AccessibilityFilter: React.FC<AccessibilityFilterProps> = ({
           {activeCount > 0 && (
             <button
               onClick={clearAll}
-              className="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+              className="rounded-lg px-3 py-1.5 text-xs font-bold text-taupe transition hover:bg-stone-100"
             >
               Clear All
             </button>
@@ -188,7 +188,7 @@ export const AccessibilityFilter: React.FC<AccessibilityFilterProps> = ({
                       <CheckCircle2 className={`h-5 w-5 shrink-0 ${colors.text}`} />
                     )}
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-slate-600">
+                  <p className="mt-1 text-xs font-semibold text-taupe">
                     {option.description}
                   </p>
                 </div>
@@ -198,20 +198,20 @@ export const AccessibilityFilter: React.FC<AccessibilityFilterProps> = ({
         </div>
 
         {/* Results Counter */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="rounded-xl border border-stone-200 bg-stone-100 p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-taupe">
                 Matching Guides
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-950">
+              <p className="mt-1 text-2xl font-extrabold text-ink">
                 {matchingGuidesCount}
               </p>
             </div>
             
             {activeCount > 0 && (
-              <div className="rounded-full bg-emerald-100 px-3 py-1.5">
-                <span className="text-xs font-extrabold text-emerald-700">
+              <div className="rounded-full bg-sage-100 px-3 py-1.5">
+                <span className="text-xs font-extrabold text-sage-700">
                   {activeCount} {activeCount === 1 ? 'filter' : 'filters'} active
                 </span>
               </div>
@@ -234,7 +234,7 @@ export const AccessibilityFilter: React.FC<AccessibilityFilterProps> = ({
                 return (
                   <span
                     key={option.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-sage-200 bg-sage-50 px-3 py-1 text-xs font-bold text-sage-700"
                   >
                     {option.label}
                   </span>

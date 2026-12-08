@@ -51,7 +51,6 @@ export const MapOverlay: React.FC<MapOverlayProps> = ({
       lng: mapCenter[1] + 0.0015,
       rating: 4.8,
       reviewCount: 156,
-      hourlyRate: 0,
       languages: ['Italian'],
       specialty: 'Local landmark - Fresh pastries and coffee',
     },
@@ -62,7 +61,6 @@ export const MapOverlay: React.FC<MapOverlayProps> = ({
       lng: mapCenter[1] - 0.001,
       rating: 4.9,
       reviewCount: 89,
-      hourlyRate: 0,
       languages: ['Italian'],
       specialty: 'Historic spot - Quiet rest area',
     },
@@ -71,11 +69,11 @@ export const MapOverlay: React.FC<MapOverlayProps> = ({
   return (
     <GlassCard className="relative overflow-hidden p-5 sm:p-6">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-md">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Current Context</p>
-          <p className="mt-1 text-sm font-extrabold text-slate-950">Historic Center • Walking Route</p>
+        <div className="rounded-2xl border border-stone-200 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-md">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-taupe">Current Context</p>
+          <p className="mt-1 text-sm font-extrabold text-ink">Historic Center • Walking Route</p>
         </div>
-        <span className="w-fit rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-extrabold text-emerald-800">
+        <span className="w-fit rounded-full bg-sage-100 px-3 py-1.5 text-xs font-extrabold text-sage-800">
           {lowPowerMode ? 'Stealth/Battery Saver On' : 'Live GPS + Ambient AI'}
         </span>
       </div>
@@ -92,14 +90,14 @@ export const MapOverlay: React.FC<MapOverlayProps> = ({
         />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-lg shadow-slate-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-stone-200/80 bg-white/95 p-4 shadow-lg shadow-slate-950/5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sage-100 text-sage-700">
             <Navigation className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Next Smart Prompt</p>
-            <p className="text-sm font-extrabold text-slate-950">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-taupe">Next Smart Prompt</p>
+            <p className="text-sm font-extrabold text-ink">
               {pushedRoute
                 ? `${pushedRoute.destinationName}: ${pushedRoute.distanceText} away`
                 : '100m ahead: Artisanal Gelato'}

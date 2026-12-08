@@ -34,55 +34,55 @@ export const TranslationModal: React.FC<TranslationModalProps> = ({ isOpen, onCl
       <GlassCard className="relative w-full max-w-lg p-5 shadow-2xl shadow-slate-950/20 sm:p-6">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+          className="absolute right-4 top-4 rounded-full p-1.5 text-taupe transition hover:bg-stone-100 hover:text-taupe"
           aria-label="Close translation modal"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="mb-5 flex items-center gap-2 pr-9 font-extrabold text-emerald-700">
+        <div className="mb-5 flex items-center gap-2 pr-9 font-extrabold text-sage-700">
           <Languages className="h-5 w-5" />
           <span>Instant Speech Translation</span>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Traveler phrase (English)</label>
+            <label className="text-xs font-bold uppercase tracking-[0.16em] text-taupe">Traveler phrase (English)</label>
             <textarea
               value={phrase}
               onChange={(e) => setPhrase(e.target.value)}
-              className="mt-2 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+              className="mt-2 w-full resize-none rounded-2xl border border-stone-200 bg-stone-100 p-3 text-sm font-semibold text-ink outline-none transition focus:border-sage-400 focus:ring-4 focus:ring-sage-100"
               rows={3}
             />
           </div>
 
-          <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50 p-4">
+          <div className="rounded-2xl border border-sage-200/80 bg-sage-50 p-4">
             <div className="mb-2 flex items-center justify-between gap-3">
-              <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-emerald-800">
+              <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-sage-800">
                 Italian output
               </span>
               <button
                 onClick={onPlay}
-                className="rounded-full p-1.5 text-emerald-700 transition hover:bg-white hover:text-emerald-900"
+                className="rounded-full p-1.5 text-sage-700 transition hover:bg-white hover:text-sage-900"
                 aria-label="Preview translated audio"
               >
                 <Volume2 className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-base font-extrabold leading-7 text-emerald-950">{translated}</p>
+            <p className="text-base font-extrabold leading-7 text-sage-950">{translated}</p>
           </div>
         </div>
 
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             onClick={onClose}
-            className="rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-extrabold text-slate-700 transition hover:bg-slate-200"
+            className="rounded-xl bg-stone-100 px-4 py-2.5 text-xs font-extrabold text-taupe transition hover:bg-stone-200"
           >
             Close
           </button>
           <button
             onClick={onPlay}
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-700"
+            className="flex items-center justify-center gap-2 rounded-xl bg-sage-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-sage-700"
           >
             <Volume2 className="h-4 w-4" /> Play to Earpiece
           </button>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Star, Heart, DollarSign, CheckCircle2, Sparkles } from 'lucide-react';
+import { X, Star, Heart, IndianRupee, CheckCircle2, Sparkles } from 'lucide-react';
 import type { SessionReview } from '../../types';
 
 interface PostSessionModalProps {
@@ -24,9 +24,9 @@ const feedbackTags = [
 ];
 
 const tipAmounts = [
-  { value: 2, label: '$2' },
-  { value: 5, label: '$5' },
-  { value: 10, label: '$10' },
+  { value: 50, label: '₹50' },
+  { value: 100, label: '₹100' },
+  { value: 200, label: '₹200' },
   { value: 0, label: 'Custom' },
 ];
 
@@ -113,21 +113,21 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" onClick={handleClose} />
 
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-slate-200 bg-white shadow-2xl">
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl">
         {isSubmitted ? (
           <div className="p-8 text-center">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
-              <CheckCircle2 className="h-10 w-10 text-emerald-600" />
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-sage-100">
+              <CheckCircle2 className="h-10 w-10 text-sage-600" />
             </div>
-            <h3 className="mt-4 text-2xl font-extrabold text-slate-950">
+            <h3 className="mt-4 text-2xl font-extrabold text-ink">
               Thank You! 🎉
             </h3>
-            <p className="mt-2 text-sm font-semibold text-slate-600">
+            <p className="mt-2 text-sm font-semibold text-taupe">
               Your review helps {guideName} shine
             </p>
             {finalTipAmount > 0 && (
-              <p className="mt-2 text-sm font-bold text-emerald-700">
-                ${finalTipAmount.toFixed(2)} tip will be sent to {guideName}
+              <p className="mt-2 text-sm font-bold text-sage-700">
+                ₹{finalTipAmount.toFixed(0)} tip will be sent to {guideName}
               </p>
             )}
           </div>
@@ -135,14 +135,14 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
           <>
             <button
               onClick={handleClose}
-              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-xl text-taupe transition hover:bg-stone-100 hover:text-taupe"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <div className="border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg">
+            <div className="border-b border-stone-200 bg-gradient-to-r from-sage-50 to-teal-50 p-6 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sage-600 text-white shadow-lg">
                 {guideAvatar ? (
                   <img src={guideAvatar} alt={guideName} className="h-full w-full rounded-2xl object-cover" />
                 ) : (
@@ -151,23 +151,23 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                   </span>
                 )}
               </div>
-              <h3 className="mt-4 text-2xl font-extrabold text-slate-950">
+              <h3 className="mt-4 text-2xl font-extrabold text-ink">
                 Rate Your Session
               </h3>
-              <p className="mt-1 text-sm font-semibold text-slate-600">
+              <p className="mt-1 text-sm font-semibold text-taupe">
                 with {guideName}
               </p>
-              <div className="mt-3 flex items-center justify-center gap-3 text-xs font-semibold text-slate-500">
+              <div className="mt-3 flex items-center justify-center gap-3 text-xs font-semibold text-taupe">
                 <span>{sessionDuration}</span>
                 <span>•</span>
-                <span>${totalCost.toFixed(2)} session</span>
+                <span>₹{totalCost.toFixed(0)} pass</span>
               </div>
             </div>
 
             <div className="space-y-6 p-6">
               {/* Star Rating */}
               <div>
-                <label className="mb-3 block text-center text-xs font-bold uppercase tracking-wider text-slate-400">
+                <label className="mb-3 block text-center text-xs font-bold uppercase tracking-wider text-taupe">
                   Overall Experience
                 </label>
                 <div className="flex justify-center gap-2">
@@ -190,7 +190,7 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                   ))}
                 </div>
                 {rating > 0 && (
-                  <p className="mt-2 text-center text-sm font-bold text-slate-700">
+                  <p className="mt-2 text-center text-sm font-bold text-taupe">
                     {rating === 5 && '⭐ Outstanding!'}
                     {rating === 4 && '😊 Great Experience'}
                     {rating === 3 && '👍 Good'}
@@ -202,7 +202,7 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
 
               {/* Feedback Tags */}
               <div>
-                <label className="mb-3 block text-xs font-bold uppercase tracking-wider text-slate-400">
+                <label className="mb-3 block text-xs font-bold uppercase tracking-wider text-taupe">
                   What stood out? (Select all that apply)
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -214,8 +214,8 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                         onClick={() => handleTagToggle(tag.id)}
                         className={`rounded-xl border-2 px-3 py-2 text-xs font-bold transition ${
                           isSelected
-                            ? 'border-emerald-400 bg-emerald-100 text-emerald-700'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50'
+                            ? 'border-sage-400 bg-sage-100 text-sage-700'
+                            : 'border-stone-200 bg-white text-taupe hover:border-sage-200 hover:bg-sage-50'
                         }`}
                       >
                         <span className="mr-1">{tag.icon}</span>
@@ -228,7 +228,7 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
 
               {/* Comment */}
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-400">
+                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-taupe">
                   Additional Feedback (Optional)
                 </label>
                 <textarea
@@ -236,15 +236,15 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Share your experience or suggestions..."
                   rows={3}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+                  className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold text-ink outline-none transition placeholder:text-taupe focus:border-sage-400 focus:ring-4 focus:ring-sage-100"
                 />
               </div>
 
               {/* Tip Jar */}
               <div>
                 <div className="mb-3 flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-emerald-600" />
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <IndianRupee className="h-4 w-4 text-sage-600" />
+                  <label className="text-xs font-bold uppercase tracking-wider text-taupe">
                     Add a Tip (Optional)
                   </label>
                 </div>
@@ -255,8 +255,8 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                       onClick={() => handleTipSelect(tip.value)}
                       className={`rounded-xl border-2 py-3 text-sm font-extrabold transition ${
                         selectedTip === tip.value
-                          ? 'border-emerald-400 bg-emerald-100 text-emerald-700'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50'
+                          ? 'border-sage-400 bg-sage-100 text-sage-700'
+                          : 'border-stone-200 bg-white text-taupe hover:border-sage-200 hover:bg-sage-50'
                       }`}
                     >
                       {tip.label}
@@ -266,17 +266,17 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                 {selectedTip === 0 && (
                   <div className="mt-2">
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-600">
-                        $
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-taupe">
+                        ₹
                       </span>
                       <input
                         type="number"
                         value={customTipAmount}
                         onChange={(e) => setCustomTipAmount(e.target.value)}
-                        placeholder="0.00"
+                        placeholder="0"
                         min="0"
-                        step="0.01"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-8 pr-4 text-sm font-bold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+                        step="1"
+                        className="h-11 w-full rounded-xl border border-stone-200 bg-white pl-8 pr-4 text-sm font-bold text-ink outline-none transition placeholder:text-taupe focus:border-sage-400 focus:ring-4 focus:ring-sage-100"
                       />
                     </div>
                   </div>
@@ -289,20 +289,20 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                 className={`flex w-full items-center justify-between rounded-xl border-2 p-4 transition ${
                   saveToFavorites
                     ? 'border-pink-400 bg-pink-50'
-                    : 'border-slate-200 bg-white hover:border-pink-200 hover:bg-pink-50'
+                    : 'border-stone-200 bg-white hover:border-pink-200 hover:bg-pink-50'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <Heart
                     className={`h-5 w-5 ${
-                      saveToFavorites ? 'fill-pink-500 text-pink-500' : 'text-slate-400'
+                      saveToFavorites ? 'fill-pink-500 text-pink-500' : 'text-taupe'
                     }`}
                   />
                   <div className="text-left">
-                    <p className="text-sm font-extrabold text-slate-950">
+                    <p className="text-sm font-extrabold text-ink">
                       Save {guideName} to Favorites
                     </p>
-                    <p className="text-xs font-semibold text-slate-600">
+                    <p className="text-xs font-semibold text-taupe">
                       Quick access for future sessions
                     </p>
                   </div>
@@ -316,7 +316,7 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
               <button
                 onClick={handleSubmit}
                 disabled={rating === 0 || isSubmitting}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sage-600 text-sm font-extrabold text-white transition hover:bg-sage-700 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -327,7 +327,7 @@ export const PostSessionModal: React.FC<PostSessionModalProps> = ({
                   <>
                     <CheckCircle2 className="h-5 w-5" />
                     Submit Review
-                    {finalTipAmount > 0 && ` + $${finalTipAmount.toFixed(2)} Tip`}
+                    {finalTipAmount > 0 && ` + ₹${finalTipAmount.toFixed(0)} Tip`}
                   </>
                 )}
               </button>

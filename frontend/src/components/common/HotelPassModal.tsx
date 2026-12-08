@@ -110,10 +110,10 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-950/30 backdrop-blur-sm" onClick={handleClose} />
       
-      <div className="relative w-full max-w-md rounded-[2rem] border border-slate-200 bg-white shadow-2xl">
+      <div className="relative w-full max-w-md rounded-[2rem] border border-stone-200 bg-white shadow-2xl">
         <button
           onClick={handleClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-xl text-taupe transition hover:bg-stone-100 hover:text-taupe"
           aria-label="Close modal"
         >
           <X className="h-5 w-5" />
@@ -122,33 +122,33 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
         <div className="p-6 sm:p-8">
           {isRedeemed ? (
             <div className="text-center">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
-                <CheckCircle2 className="h-10 w-10 text-emerald-600" />
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-sage-100">
+                <CheckCircle2 className="h-10 w-10 text-sage-600" />
               </div>
-              <h3 className="mt-4 text-2xl font-extrabold text-slate-950">
+              <h3 className="mt-4 text-2xl font-extrabold text-ink">
                 Pass Redeemed!
               </h3>
-              <p className="mt-2 text-sm font-semibold text-slate-600">
+              <p className="mt-2 text-sm font-semibold text-taupe">
                 {validatedPass?.minutesGranted} complimentary minutes added to your account
               </p>
             </div>
           ) : (
             <>
               <div className="text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
-                  <Gift className="h-8 w-8 text-emerald-600" />
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sage-100">
+                  <Gift className="h-8 w-8 text-sage-600" />
                 </div>
-                <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-950">
+                <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
                   Hotel Pass Voucher
                 </h3>
-                <p className="mt-2 text-sm font-semibold text-slate-600">
+                <p className="mt-2 text-sm font-semibold text-taupe">
                   Redeem complimentary co-pilot minutes from partner hotels
                 </p>
               </div>
 
               <div className="mt-6 space-y-4">
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-taupe">
                     Enter Hotel Pass Code
                   </label>
                   <input
@@ -158,7 +158,7 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
                     onKeyDown={(e) => e.key === 'Enter' && handleValidate()}
                     placeholder="ROME-HILTON-2026"
                     disabled={isValidating || isRedeemed}
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-center font-mono text-sm font-bold uppercase text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 disabled:opacity-50"
+                    className="h-12 w-full rounded-xl border border-stone-200 bg-white px-4 text-center font-mono text-sm font-bold uppercase text-ink outline-none transition placeholder:text-taupe focus:border-sage-400 focus:ring-4 focus:ring-sage-100 disabled:opacity-50"
                   />
                   {error && (
                     <p className="mt-2 text-xs font-semibold text-red-600">{error}</p>
@@ -166,19 +166,19 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
                 </div>
 
                 {validatedPass && !isRedeemed && (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                  <div className="rounded-xl border border-sage-200 bg-sage-50 p-4">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage-600 text-white">
                         <Sparkles className="h-5 w-5" />
                       </div>
                       <div className="flex-1">
-                        <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+                        <p className="text-xs font-bold uppercase tracking-wider text-sage-600">
                           Valid Pass
                         </p>
-                        <p className="mt-1 text-sm font-extrabold text-emerald-950">
+                        <p className="mt-1 text-sm font-extrabold text-sage-950">
                           {validatedPass.hotelName}
                         </p>
-                        <p className="mt-1 text-xs font-semibold text-emerald-800">
+                        <p className="mt-1 text-xs font-semibold text-sage-800">
                           {validatedPass.minutesGranted} minutes • Expires{' '}
                           {validatedPass.expiresAt.toLocaleDateString()}
                         </p>
@@ -191,7 +191,7 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
                   <button
                     onClick={handleValidate}
                     disabled={isValidating || !passCode.trim() || isRedeemed}
-                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-sage-600 text-sm font-extrabold text-white transition hover:bg-sage-700 disabled:opacity-50"
                   >
                     {isValidating ? (
                       <>
@@ -216,10 +216,10 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200" />
+                    <div className="w-full border-t border-stone-200" />
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="bg-white px-3 font-bold uppercase tracking-wider text-slate-400">
+                    <span className="bg-white px-3 font-bold uppercase tracking-wider text-taupe">
                       Or
                     </span>
                   </div>
@@ -228,15 +228,15 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
                 <button
                   onClick={handleSimulateQRScan}
                   disabled={isValidating || isRedeemed}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-sm font-bold text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-50"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-100 text-sm font-bold text-taupe transition hover:border-sage-400 hover:bg-sage-50 hover:text-sage-700 disabled:opacity-50"
                 >
                   <QrCode className="h-5 w-5" />
                   Scan QR Code at Front Desk
                 </button>
               </div>
 
-              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <div className="mt-6 rounded-xl border border-stone-200 bg-stone-100 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-taupe">
                   Demo Codes
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -244,7 +244,7 @@ export const HotelPassModal: React.FC<HotelPassModalProps> = ({ isOpen, onClose,
                     <button
                       key={code}
                       onClick={() => setPassCode(code)}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
+                      className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 font-mono text-xs font-bold text-taupe transition hover:border-sage-300 hover:bg-sage-50"
                     >
                       {code}
                     </button>

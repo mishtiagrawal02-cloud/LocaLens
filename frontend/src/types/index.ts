@@ -9,7 +9,6 @@ export interface LocalExpert {
   id: string;
   name: string;
   rating: number;
-  hourlyRate: number;
   isOnline: boolean;
   languages: string[];
   lat?: number;
@@ -23,7 +22,6 @@ export interface IncomingRequest {
   travelerName: string;
   travelerTag: string;
   requestText: string;
-  estimatedEarnings: number;
   status: 'pending' | 'active';
 }
 
@@ -39,14 +37,6 @@ export interface HotelPass {
   minutesGranted: number;
   expiresAt: Date;
   isRedeemed: boolean;
-}
-
-export interface SessionCost {
-  totalMinutes: number;
-  ratePerMinute: number;
-  totalCost: number;
-  guideShare: number;
-  platformFee: number;
 }
 
 export type AccessibilityTag = 

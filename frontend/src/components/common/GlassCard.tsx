@@ -8,7 +8,7 @@ interface GlassCardProps {
 export const GlassCard: React.FC<GlassCardProps> = ({ children, className = '' }) => {
   return (
     <div
-      className={`rounded-[1.5rem] border border-slate-200/80 bg-white/85 shadow-sm shadow-slate-950/5 backdrop-blur-md ${className}`}
+      className={`rounded-2xl border border-stone-200 bg-[rgba(255,255,255,0.92)] shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md ${className}`}
     >
       {children}
     </div>
